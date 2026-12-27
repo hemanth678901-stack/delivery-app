@@ -3,7 +3,7 @@
 Production-ready FastAPI + vanilla SPA application that rescues failed deliveries (NDRs) on WhatsApp across **English, Hinglish, Hindi (Devanagari), and Tamil**, backed by crash-safe idempotent TMS write-backs, live pincode serviceability checks, and a real-time SQL-deduplicated Ops Console.
 
 ## Live Deployment
-- **Live Cloud Run URL:** *(Pending GCP project creation & deployment — ready for zero-Docker `gcloud run deploy --source .` once GCP project ID, `GEMINI_API_KEY`, and `DATABASE_URL` are provided)*
+- **Live Deployment URL (Vercel + Supabase):** https://dellivery-ndr-rescue-nine-orpin.vercel.app
 - **Demo Access:** No login wall; open `/` and click **Create Sandbox Test NDR** in the WhatsApp Simulator tab.
 
 ## Quick Local Setup (`.venv`, Zero Docker)
