@@ -1,0 +1,94 @@
+name: CI — Lint, Security, Tests & Eval Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-security:
+    name: Syntax, Shell & Secret-Leak Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile-check Python modules
+        run: python -m compileall -q backend tests app.py
+
+      - name: Validate shell scripts
+        run: |
+          for f in *.sh; do
+            [ -f "$f" ] && bash -n "$f"
+          done
+
+      - name: Check for accidental committed secrets
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "ERROR: .env file must never be committed!" >&2
+            exit 1
+          fi
+          if git grep -nE '(github_pat_[A-Za-z0-9_]+|AIza[0-9A-Za-z_-]{35})' -- ':!.github/workflows/ci.yml'; then
+            echo "ERROR: Potential hardcoded API key or PAT detected!" >&2
+            exit 1
+          fi
+
+  test-and-eval:
+    name: Pytest, Vercel Entrypoint & 300-Case Eval Gate
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: "."
+      DATABASE_URL: "sqlite:///:memory:"
+      GEMINI_API_KEY: ""
+      TMS_BASE_URL: "https://mock.tms.local"
+      TMS_DEFAULT_API_KEY: "DUMMY_CI_KEY"
+      DISABLE_BACKGROUND_WORKER: "true"
+      EVAL_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest==8.3.4
+
+      - name: Run full pytest suite
+        run: python -m pytest -v
+
+      - name: Verify Vercel ASGI entrypoint (app:app without lifespan)
+        run: |
+          python - << 'EOF'
+          from fastapi.testclient import TestClient
+          from app import app
+
+          client = TestClient(app)
+          for path in ("/health", "/", "/styles.css", "/config.js", "/app.js", "/api/ops/metrics", "/api/ops/brands"):
+              resp = client.get(path)
+              assert resp.status_code == 200, (path, resp.status_code)
+          assert client.get("/health").json()["ok"] is True
+          print("Vercel entrypoint smoke test passed.")
+          EOF
+
+      - name: Run 300-conversation offline Eval Harness (accuracy >= 95%)
+        run: |
+          python - << 'EOF'
+          import json, subprocess, sys
+          res = subprocess.run([sys.executable, "backend/eval/run_eval.py"], check=True, capture_output=True, text=True)
+          data = json.loads(res.stdout)
+          acc = float(data["accuracy_pct"])
+          print(f"Eval accuracy: {acc}% ({data['correct']}/{data['total_conversations']})")
+          assert acc >= 95.0, f"Eval accuracy {acc}% below 95% gate"
+          EOF

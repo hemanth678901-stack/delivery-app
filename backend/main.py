@@ -80,13 +80,26 @@ def create_app(
     cfg = get_settings()
     engine = make_engine(database_url or cfg.database_url)
     SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+    import threading
+    _init_lock = threading.Lock()
+    _db_ready = False
+
+    def ensure_db() -> None:
+        nonlocal _db_ready
+        if _db_ready:
+            return
+        with _init_lock:
+            if not _db_ready:
+                init_db(engine)
+                _db_ready = True
+
     if database_url is not None:
-        init_db(engine)
+        ensure_db()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         import asyncio
-        init_db(engine)
+        ensure_db()
         worker_task = None
         if os.getenv("DISABLE_BACKGROUND_WORKER", "false").lower() not in ("1", "true", "yes"):
             interval = int(os.getenv("WORKER_INTERVAL_SECONDS", "30"))
@@ -122,6 +135,7 @@ def create_app(
     )
 
     async def get_db():
+        ensure_db()
         db = SessionLocal()
         try:
             yield db
@@ -444,6 +458,7 @@ def create_app(
     @app.post("/api/ops/worker/run-once")
     def ops_run_worker_once(inactivity_minutes: int = Query(default=240, ge=0)) -> dict[str, Any]:
         """Trigger one background queue + auto-reminder cycle (also usable by Cloud Scheduler)."""
+        ensure_db()
         return run_worker_cycle(SessionLocal, app.state.tms_client, inactivity_minutes=inactivity_minutes)
 
     # ---------- Static Frontend SPA ----------

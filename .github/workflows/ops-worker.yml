@@ -1,0 +1,25 @@
+name: Ops — Scheduled Health Check & Async Worker Tick
+
+on:
+  schedule:
+    # Run every hour to drain queued TMS write retries and send 1-time auto-reminders
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  health-and-worker:
+    name: Verify /health & Run Async Worker Cycle
+    runs-on: ubuntu-latest
+    env:
+      PROD_URL: ${{ vars.APP_URL || 'https://dellivery-ndr-rescue-nine-orpin.vercel.app' }}
+    steps:
+      - name: Check live /health endpoint
+        run: |
+          RESP="$(curl -fsS "$PROD_URL/health")"
+          echo "Health: $RESP"
+          echo "$RESP" | grep -q '"ok":true'
+
+      - name: Trigger async write-queue retry & auto-reminder cycle
+        run: |
+          RESP="$(curl -fsS -X POST "$PROD_URL/api/ops/worker/run-once?inactivity_minutes=240")"
+          echo "Worker cycle: $RESP"
