@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dellivery NDR Rescue — WhatsApp & Ops Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-lockup">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Dellivery NDR Rescue</h1>
+        <p class="subtitle">WhatsApp Delivery Recovery &amp; Operations Console</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="simulator" role="tab">WhatsApp Simulator</button>
+      <button class="tab" data-tab="ops" role="tab">Ops Console</button>
+      <button class="tab" data-tab="brands" role="tab">Brand Config</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: WHATSAPP CUSTOMER SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel active">
+      <div class="sim-grid">
+        <aside class="card sim-controls">
+          <h2>Create Sandbox Test NDR</h2>
+          <p class="muted">Spin up a failed delivery and test the full WhatsApp rescue flow end-to-end.</p>
+
+          <label class="field">
+            <span>Failure Reason</span>
+            <select id="sim-reason">
+              <option value="CUSTOMER_NOT_REACHABLE">CUSTOMER_NOT_REACHABLE</option>
+              <option value="CUSTOMER_UNAVAILABLE">CUSTOMER_UNAVAILABLE</option>
+              <option value="ADDRESS_ISSUE">ADDRESS_ISSUE</option>
+              <option value="COD_NOT_READY">COD_NOT_READY</option>
+              <option value="CUSTOMER_REFUSED">CUSTOMER_REFUSED</option>
+              <option value="FUTURE_DELIVERY_REQUESTED">FUTURE_DELIVERY_REQUESTED</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Customer Language</span>
+            <select id="sim-lang">
+              <option value="hinglish">Hinglish</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="ta">Tamil (தமிழ்)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Brand</span>
+            <select id="sim-brand">
+              <option value="Dellivery Partner">Dellivery Partner</option>
+              <option value="Wakefit">Wakefit</option>
+              <option value="boAt">boAt</option>
+              <option value="Mamaearth">Mamaearth</option>
+              <option value="KisanFresh">KisanFresh (Prepaid Off)</option>
+              <option value="TechKart">TechKart</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Customer Name</span>
+            <input id="sim-name" type="text" value="Aarav Sharma" />
+          </label>
+
+          <label class="checkbox-row">
+            <input id="sim-live-tms" type="checkbox" />
+            <span>Use Live TMS Sandbox (requires configured key)</span>
+          </label>
+
+          <button id="btn-create-ndr" class="btn primary full">Create Sandbox Test NDR</button>
+
+          <div id="sim-meta" class="meta-box hidden">
+            <div><strong>AWB:</strong> <span id="meta-awb">-</span></div>
+            <div><strong>Mode:</strong> <span id="meta-mode">-</span></div>
+            <div><strong>Status:</strong> <span id="meta-status">open</span></div>
+            <button id="btn-reminder" class="btn secondary small full">Trigger 1 Polite Reminder</button>
+          </div>
+        </aside>
+
+        <section class="wa-shell">
+          <div class="wa-header">
+            <div class="wa-avatar">D</div>
+            <div>
+              <div class="wa-title">Dellivery Support <span class="badge">Verified</span></div>
+              <div id="wa-subtitle" class="wa-sub">Create a test NDR to begin</div>
+            </div>
+          </div>
+
+          <div id="wa-messages" class="wa-messages">
+            <div class="wa-empty">Click <strong>Create Sandbox Test NDR</strong> on the left to receive the reason-specific WhatsApp opener.</div>
+          </div>
+
+          <div class="quick-replies">
+            <button class="chip" data-msg="Kal subah bhej do">Kal subah</button>
+            <button class="chip" data-msg="Monday morning works">Monday morning</button>
+            <button class="chip" data-msg="Flat 402, Civil Lines, near Metro, Mumbai 400013">Valid Address (400013)</button>
+            <button class="chip" data-msg="House 9, MG Road, Bengaluru 560001">Unserviceable (560001)</button>
+            <button class="chip" data-msg="Switch to prepaid">Prepaid</button>
+            <button class="chip" data-msg="ஆம்">ஆம் (Yes TA)</button>
+            <button class="chip" data-msg="हाँ">हाँ (Yes HI)</button>
+            <button class="chip" data-msg="YES">YES</button>
+            <button class="chip danger" data-msg="STOP">STOP</button>
+          </div>
+
+          <form id="wa-form" class="wa-input-row">
+            <input id="wa-input" type="text" placeholder="Type a WhatsApp reply in English, Hinglish, हिन्दी, or தமிழ்..." autocomplete="off" disabled />
+            <button id="wa-send" type="submit" class="btn primary" disabled>Send</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 2: OPS CONSOLE -->
+    <section id="tab-ops" class="tab-panel">
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card"><span class="kpi-label">Unique Shipments</span><strong id="kpi-total">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Contacted</span><strong id="kpi-contacted">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Resolved</span><strong id="kpi-resolved">0</strong></div>
+        <div class="kpi-card highlight"><span class="kpi-label">Rescued %</span><strong id="kpi-rescued-pct">0%</strong></div>
+        <div class="kpi-card highlight"><span class="kpi-label">Est. Savings (₹150–₹200)</span><strong id="kpi-savings">₹0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Median Resolve Time</span><strong id="kpi-median">0s</strong></div>
+      </div>
+
+      <div class="card filter-bar">
+        <select id="filter-status">
+          <option value="">All Statuses</option>
+          <option value="open">open</option>
+          <option value="pending_confirmation">pending_confirmation</option>
+          <option value="resolved">resolved</option>
+          <option value="opted_out">opted_out</option>
+          <option value="closed">closed</option>
+        </select>
+        <select id="filter-reason">
+          <option value="">All Reasons</option>
+          <option value="CUSTOMER_NOT_REACHABLE">CUSTOMER_NOT_REACHABLE</option>
+          <option value="CUSTOMER_UNAVAILABLE">CUSTOMER_UNAVAILABLE</option>
+          <option value="ADDRESS_ISSUE">ADDRESS_ISSUE</option>
+          <option value="COD_NOT_READY">COD_NOT_READY</option>
+          <option value="CUSTOMER_REFUSED">CUSTOMER_REFUSED</option>
+          <option value="FUTURE_DELIVERY_REQUESTED">FUTURE_DELIVERY_REQUESTED</option>
+        </select>
+        <select id="filter-lang">
+          <option value="">All Languages</option>
+          <option value="en">English</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="hi">Hindi</option>
+          <option value="ta">Tamil</option>
+        </select>
+        <select id="filter-brand">
+          <option value="">All Brands</option>
+          <option value="Dellivery Partner">Dellivery Partner</option>
+          <option value="Wakefit">Wakefit</option>
+              <option value="boAt">boAt</option>
+              <option value="Mamaearth">Mamaearth</option>
+          <option value="KisanFresh">KisanFresh</option>
+          <option value="TechKart">TechKart</option>
+        </select>
+        <button id="btn-refresh-ops" class="btn secondary">Refresh</button>
+        <button id="btn-sync-tms" class="btn primary small">Sync Live TMS NDRs</button>
+        <span id="ops-queue-pill" class="pill">Queue: 0</span>
+      </div>
+
+      <div class="ops-split">
+        <div class="card ops-list">
+          <h3>Shipments</h3>
+          <div id="ops-table-wrap">
+            <p class="muted">No shipments yet. Create a test NDR in the Simulator tab.</p>
+          </div>
+        </div>
+
+        <div class="card ops-detail" id="ops-detail">
+          <div class="detail-empty">Select a shipment to inspect its transcript, per-AWB timeline, and Human Takeover controls.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BRAND CONFIG -->
+    <section id="tab-brands" class="tab-panel">
+      <div class="card">
+        <h2>Per-Brand Policy Configuration (G2)</h2>
+        <p class="muted">Control messaging tone, prepaid switch eligibility, supported languages, and reminder limits per brand.</p>
+        <div id="brands-list" class="brands-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

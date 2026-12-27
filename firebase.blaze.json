@@ -1,0 +1,53 @@
+{
+  "hosting": {
+    "public": "frontend",
+    "ignore": [
+      "firebase.json",
+      "firebase.blaze.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "function": {
+          "functionId": "api",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/health",
+        "function": {
+          "functionId": "api",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": ".",
+      "codebase": "default",
+      "runtime": "python311",
+      "ignore": [
+        ".venv",
+        "venv",
+        ".git",
+        ".pytest_cache",
+        "__pycache__",
+        "tests",
+        "docs",
+        "scripts",
+        "frontend",
+        ".env",
+        "*.db",
+        "*.sqlite*",
+        "*.zip"
+      ]
+    }
+  ]
+}
