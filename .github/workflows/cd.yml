@@ -14,7 +14,7 @@ jobs:
     name: Build, Deploy & Verify Production
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check Vercel CD secrets
         id: check_secrets
@@ -32,7 +32,7 @@ jobs:
 
       - name: Setup Node.js
         if: steps.check_secrets.outputs.configured == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "20"
 
